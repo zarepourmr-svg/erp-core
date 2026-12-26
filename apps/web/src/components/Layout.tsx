@@ -1,14 +1,9 @@
+import Header from './Header';
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { 
-  LayoutDashboard, 
-  Calculator, 
-  Package, 
-  ShoppingCart, 
-  Wallet, 
-  BarChart3, 
-  Settings,
-  ChevronDown,
-  ChevronUp
+  LayoutDashboard, Calculator, Package, ShoppingCart, 
+  Wallet, BarChart3, Settings, ChevronDown, ChevronUp 
 } from 'lucide-react';
 
 const menuItems = [
@@ -47,44 +42,58 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <nav className="flex-1 overflow-y-auto p-4 space-y-2">
           {menuItems.map((item) => (
             <div key={item.title}>
-              <button
-                onClick={() => item.subItems && toggleMenu(item.title)}
-                className={`w-full flex items-center justify-between p-3 rounded-lg transition-colors ${
-                  item.subItems ? 'hover:bg-slate-800' : 'hover:bg-blue-600'
-                }`}
-              >
-                <div className="flex items-center gap-3">
+              {item.subItems ? (
+                // آیتم‌های دارای زیرمنو
+                <>
+                  <button
+                    onClick={() => toggleMenu(item.title)}
+                    className="w-full flex items-center justify-between p-3 rounded-lg transition-colors hover:bg-slate-800"
+                  >
+                    <div className="flex items-center gap-3">
+                      <item.icon size={20} />
+                      <span>{item.title}</span>
+                    </div>
+                    {openMenu === item.title ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                  </button>
+
+                  {openMenu === item.title && (
+                    <div className="mr-8 mt-1 space-y-1 border-r-2 border-slate-700 pr-2">
+                      {item.subItems.map((sub) => (
+                        <Link
+                          key={sub.title}
+                          to={sub.path}
+                          className="block p-2 text-sm text-slate-300 hover:text-white hover:bg-slate-800 rounded transition-colors"
+                        >
+                          {sub.title}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </>
+              ) : (
+                // آیتم‌های بدون زیرمنو (لینک مستقیم)
+                <Link
+                  to={item.path}
+                  className="w-full flex items-center gap-3 p-3 rounded-lg transition-colors hover:bg-blue-600"
+                >
                   <item.icon size={20} />
                   <span>{item.title}</span>
-                </div>
-                {item.subItems && (
-                  openMenu === item.title ? <ChevronUp size={16} /> : <ChevronDown size={16} />
-                )}
-              </button>
-
-              {/* زیرمنوها */}
-              {item.subItems && openMenu === item.title && (
-                <div className="mr-8 mt-1 space-y-1 border-r-2 border-slate-700 pr-2">
-                  {item.subItems.map((sub) => (
-                    <a
-                      key={sub.title}
-                      href={sub.path}
-                      className="block p-2 text-sm text-slate-300 hover:text-white hover:bg-slate-800 rounded"
-                    >
-                      {sub.title}
-                    </a>
-                  ))}
-                </div>
+                </Link>
               )}
             </div>
           ))}
         </nav>
       </aside>
+            {/* بخش سمت چپ (هدر + محتوا) */}
+      <div className="flex-1 flex flex-col overflow-hidden">
+        {/* هدر بالا */}
+        <Header />
 
-      {/* محتوای اصلی */}
-      <main className="flex-1 overflow-y-auto p-8">
-        {children}
-      </main>
+        {/* محتوای اصلی */}
+        <main className="flex-1 overflow-y-auto p-8">
+          {children}
+        </main>
+      </div>
     </div>
   );
 }
