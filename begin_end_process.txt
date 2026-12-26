@@ -1,0 +1,13 @@
+این روال خلاصه رو هم برای هر دو سیستم دم دستت نگه دار:
+
+شروع کار:
+
+PowerShell
+git pull --rebase origin main
+پایان کار:
+
+PowerShell
+git add .
+git commit -m "توضیح کوتاه"
+git push origin main
+حالا خیالت از بابت گیت راحت باشه؛ هر موقع آماده بودی بریم سراغ ادامه‌ی توسعه‌ی erp-core!

@@ -1,13 +1,11 @@
-
-
-import StockMoveForm from './components/forms/StockMoveForm';
 import { Toaster } from 'react-hot-toast';
+import Layout from './components/Layout';
 
 function App() {
   return (
-    <div className="min-h-screen bg-gray-50 py-8" dir="rtl">
-      <Toaster 
-        position="top-left" 
+    <>
+      <Toaster
+        position="top-left"
         toastOptions={{
           duration: 4000,
           style: {
@@ -28,10 +26,15 @@ function App() {
               secondary: '#fff',
             },
           },
-        }} 
+        }}
       />
-      <StockMoveForm />
-    </div>
+      <Layout>
+        <div className="bg-white rounded-lg shadow p-6">
+          <h1 className="text-2xl font-bold text-gray-800">خوش آمدید به ERP جامع</h1>
+          <p className="mt-4 text-gray-600">از منوی سمت راست، بخش مورد نظر خود را انتخاب کنید.</p>
+        </div>
+      </Layout>
+    </>
   );
 }
 
