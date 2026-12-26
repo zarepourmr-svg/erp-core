@@ -1,22 +1,22 @@
-import Header from './Header';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { 
   LayoutDashboard, Calculator, Package, ShoppingCart, 
   Wallet, BarChart3, Settings, ChevronDown, ChevronUp 
 } from 'lucide-react';
+import Header from './Header';
 
 const menuItems = [
   { title: 'داشبورد', icon: LayoutDashboard, path: '/' },
   { 
     title: 'حسابداری', 
     icon: Calculator, 
-    subItems: [{ title: 'دفتر کل', path: '/accounting/ledger' }, { title: 'صدور سند', path: '/accounting/journal' }] 
+    subItems: [{ title: 'دفتر کل', path: '/accounting/ledger' }, { title: 'صدور سند', path: '/accounting/journal-entry' }] 
   },
   { 
     title: 'انبار', 
     icon: Package, 
-    subItems: [{ title: 'کالاها', path: '/inventory/items' }, { title: 'موجودی', path: '/inventory/stock' }] 
+    subItems: [{ title: 'کالاها', path: '/inventory/items' }, { title: 'ثبت رسید', path: '/inventory/stock-move' }] 
   },
   { title: 'فروش', icon: ShoppingCart, path: '/sales' },
   { title: 'خزانه‌داری', icon: Wallet, path: '/treasury' },
@@ -43,7 +43,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           {menuItems.map((item) => (
             <div key={item.title}>
               {item.subItems ? (
-                // آیتم‌های دارای زیرمنو
                 <>
                   <button
                     onClick={() => toggleMenu(item.title)}
@@ -71,7 +70,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                   )}
                 </>
               ) : (
-                // آیتم‌های بدون زیرمنو (لینک مستقیم)
                 <Link
                   to={item.path}
                   className="w-full flex items-center gap-3 p-3 rounded-lg transition-colors hover:bg-blue-600"
@@ -84,7 +82,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           ))}
         </nav>
       </aside>
-            {/* بخش سمت چپ (هدر + محتوا) */}
+
+      {/* بخش سمت چپ (هدر + محتوا) */}
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* هدر بالا */}
         <Header />
