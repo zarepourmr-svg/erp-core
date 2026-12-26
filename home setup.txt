@@ -1,0 +1,144 @@
+================================================================
+   راهنمای کامل راه‌اندازی پروژه ERP در خانه
+   تاریخ: 2026-12-20
+================================================================
+
+📌 مرحله ۱: در محل کار (قبل از رفتن به خانه)
+----------------------------------------------------------------
+
+گزینه الف - استفاده از Git (پیشنهادی):
+----------------------------------------
+cd E:\erp-core
+git init
+git add .
+git commit -m "Setup complete - database ready with 17 tables"
+git remote add origin [آدرس ریپازیتوری گیت‌هاب تو]
+git push -u origin main
+
+گزینه ب - کپی دستی:
+----------------------------------------
+۱. حذف پوشه node_modules (چون حجم زیادی دارد):
+   Remove-Item -Recurse -Force node_modules
+   Remove-Item -Recurse -Force apps\api\node_modules
+   Remove-Item -Recurse -Force packages\shared-types\node_modules
+
+۲. کل پوشه E:\erp-core را ZIP کن و روی فلش بریز
+۳. فایل PROGRESS.md را حتماً همراه داشته باش
+
+
+📌 مرحله ۲: نصب‌های لازم در خانه
+----------------------------------------------------------------
+
+۱. نصب Node.js:
+   - سایت: https://nodejs.org
+   - نسخه LTS را دانلود کن
+   - هنگام نصب تیک "Add to PATH" را بزن
+   - تست: node -v
+
+۲. نصب pnpm:
+   - PowerShell را باز کن و این دو دستور را بزن:
+   
+   Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+   (وقتی پرسید Y را بزن و Enter کن)
+   
+   npm install -g pnpm
+   
+   - تست: pnpm -v
+
+۳. نصب VS Code:
+   - سایت: https://code.visualstudio.com
+   - اکستنشن‌های پیشنهادی: ESLint, Prettier, PostgreSQL
+
+۴. دیتابیس PostgreSQL (یکی از دو راه زیر):
+   
+   راه الف - Docker Desktop (محلی):
+   - سایت: https://www.docker.com/products/docker-desktop
+   - دانلود و نصب کن
+   - بعد از نصب اجرا کن و صبر کن آیکونش سبز شود
+   
+   راه ب - Neon.tech (ابری - پیشنهادی و سریع‌تر):
+   - سایت: https://neon.tech
+   - با GitHub یا Google ثبت‌نام کن
+   - یک پروژه جدید بساز
+   - Connection String را کپی کن
+
+
+📌 مرحله ۳: اجرای پروژه در خانه
+----------------------------------------------------------------
+
+۱. باز کردن پروژه:
+   - اگر Git: git clone [آدرس ریپازیتوری]
+   - اگر ZIP: فایل را اکسترکت کن
+   - پوشه erp-core را در VS Code باز کن
+
+۲. نصب وابستگی‌ها:
+   pnpm install
+
+۳. بالا آوردن دیتابیس (فقط اگر از Docker استفاده می‌کنی):
+   docker-compose up -d
+
+۴. تنظیم اتصال دیتابیس (فقط اگر از Neon استفاده می‌کنی):
+   - فایل .env را باز کن
+   - خط DATABASE_URL را با Connection String از Neon جایگزین کن
+
+۵. اجرای Migration (ساخت جداول):
+   pnpm db:migrate
+   (باید پیام "✅ Migrationها با موفقیت اعمال شدند!" را ببینی)
+
+۶. شروع کار:
+   pnpm dev
+
+
+📌 نکات مهم و رفع خطاهای رایج
+----------------------------------------------------------------
+
+❌ خطای "Execution Policy":
+   راه حل: Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+
+❌ خطای "pnpm not recognized":
+   راه حل: ترمینال را ببند و دوباره باز کن، یا سیستم را ری‌استارت کن
+
+❌ خطای "MODULE_NOT_FOUND" هنگام migrate:
+   راه حل: مطمئن شو در apps/api/package.json اسکریپت db:migrate به این شکل است:
+   "db:migrate": "tsx src/db/migrate.ts"
+
+❌ خطای "numeric is not defined" یا "text is not defined":
+   راه حل: در فایل‌های schema، کلمات numeric و text را به import اضافه کن
+
+❌ داکر بالا نمی‌آید:
+   راه حل: Docker Desktop را اجرا کن و صبر کن Engine Running شود
+
+
+📌 وضعیت فعلی پروژه (تا امروز)
+----------------------------------------------------------------
+
+✅ انجام شده:
+- نصب Node.js و pnpm
+- ساختار Monorepo با pnpm workspace
+- ۱۷ جدول دیتابیس طراحی و ساخته شده:
+  * حسابداری: accounts, journalEntries, journalLines, currencies
+  * کاتالوگ: products, productVariants, attributes, attributeValues
+  * انبار: warehouses, stockMoves, lotsOrSerials, stockMoveLots
+  * Tenancy: tenants, users
+- رفع باگ‌های اولیه (import text و numeric، اصلاح CHECK constraint)
+- اجرای موفق Migration
+
+🚧 قدم‌های بعدی:
+- طراحی جداول customers (مشتریان) و suppliers (تامین‌کنندگان)
+- طراحی جداول invoices و invoice_lines (فاکتورها)
+- اتصال خودکار فاکتورها به سیستم حسابداری
+
+
+📌 اطلاعات فنی پروژه
+----------------------------------------------------------------
+
+- Tech Stack: Next.js + NestJS + PostgreSQL + Drizzle ORM
+- معماری: Monorepo با pnpm workspace
+- دیتابیس: PostgreSQL (در Docker یا Neon)
+- ORM: Drizzle (با numeric(12,4) برای دقت حسابداری)
+- ویژگی‌ها: Multi-tenancy, Append-only ledger, Double-entry bookkeeping
+
+================================================================
+   موفق باشی رضا جان! 💪
+   هر جا گیر کردی، فایل PROGRESS.md را باز کن.
+================================================================
