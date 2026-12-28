@@ -22,7 +22,8 @@ const formSchema = z.object({
   ).min(1, 'حداقل یک ردیف کالا باید اضافه شود'),
 });
 
-type FormValues = z.infer<typeof formSchema>;
+type FormInput = z.input<typeof formSchema>;
+type FormValues = z.output<typeof formSchema>;
 
 export default function StockMoveForm() {
   const [warehouses, setWarehouses] = useState<any[]>([]);
@@ -30,7 +31,7 @@ export default function StockMoveForm() {
   const [loading, setLoading] = useState(false);
   const itemSelectRefs = useRef<(any | null)[]>([]);
   const handleKeyboardConvert = useKeyboardConverter();
-  const { control, register, handleSubmit, formState: { errors }, reset, setValue, watch } = useForm<FormValues>({
+  const { control, register, handleSubmit, formState: { errors }, reset, setValue, watch } = useForm<FormInput, any, FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       reference: `RCV-${Math.floor(Math.random() * 10000)}`,
@@ -61,36 +62,54 @@ export default function StockMoveForm() {
   }, []);
 
   const onSubmit = async (data: FormValues) => {
-    setLoading(true);
-    try {
-      const promises = data.items.map((item) =>
-        api.post('/stock-moves', {
-          warehouseId: data.warehouseId,
-          reference: data.reference,
-          itemId: item.itemId,
-          quantity: item.quantity,
-          description: item.description || `رسید ${data.reference}`,
-          moveType: 'IN',
-        })
-      );
+  setLoading(true);
+  const createdMoveIds: string[] = [];
 
-      await Promise.all(promises);
-      toast.success(`رسید ${data.reference} با موفقیت ثبت شد!`);
-      
-      reset({
-        reference: `RCV-${Math.floor(Math.random() * 10000)}`,
-        date: new Date().toLocaleDateString('fa-IR'),
+  try {
+    // ابتدا همهٔ حرکت‌ها را به‌صورت پیش‌نویس بساز
+    for (const item of data.items) {
+      const response = await api.post('/stock-moves', {
         warehouseId: data.warehouseId,
-        items: [{ itemId: '', unit: '', quantity: 1, description: '' }],
+        reference: data.reference,
+        itemId: item.itemId,
+        quantity: item.quantity,
+        description: item.description || `رسید ${data.reference}`,
+        moveType: 'IN',
       });
-    } catch (error: any) {
-      console.error('خطا در ثبت رسید:', error);
-      toast.error(error.response?.data?.message || 'خطا در ثبت رسید. لطفاً دوباره تلاش کنید.');
-    } finally {
-      setLoading(false);
-    }
-  };
 
+      const moveId = response.data?.id;
+      if (!moveId) {
+        throw new Error('سرور شناسهٔ حرکت انبار را برنگرداند.');
+      }
+
+      createdMoveIds.push(moveId);
+    }
+
+    // پس از ساخت موفق همهٔ ردیف‌ها، آن‌ها را ثبت نهایی کن
+    for (const moveId of createdMoveIds) {
+      await api.post(`/stock-moves/${moveId}/post`);
+    }
+
+    toast.success(`رسید ${data.reference} با موفقیت ثبت شد!`);
+
+    reset({
+      reference: `RCV-${Math.floor(Math.random() * 10000)}`,
+      date: new Date().toLocaleDateString('fa-IR'),
+      warehouseId: data.warehouseId,
+      items: [{ itemId: '', unit: '', quantity: 1, description: '' }],
+    });
+  } catch (error: any) {
+    // اگر بخشی از ثبت شکست خورد، تلاش کن حرکت‌های ساخته‌شده را لغو کنی
+    await Promise.allSettled(
+      createdMoveIds.map((moveId) => api.post(`/stock-moves/${moveId}/cancel`))
+    );
+
+    console.error('خطا در ثبت رسید:', error);
+    toast.error(error.response?.data?.message || 'ثبت رسید ناموفق بود. لطفاً دوباره تلاش کن.');
+  } finally {
+    setLoading(false);
+  }
+};
   const totalQuantity = watchedItems.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
 
   const handleEnterNavigation = (e: React.KeyboardEvent<HTMLInputElement | HTMLSelectElement>, currentFieldName: string, index: number) => {
